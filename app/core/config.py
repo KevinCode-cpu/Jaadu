@@ -8,14 +8,12 @@ class Settings(BaseSettings):
     app_name: str = "Jaadu"
     app_env: str = "development"
     groq_api_key: str = ""
-    openai_api_key: str = ""
     tavily_api_key: str = ""
     pinecone_api_key: str = ""
     pinecone_index_name: str = "my-it-support-rag"
     pinecone_namespace: str = "company-it-kb"
     embedding_model: str = "multilingual-e5-large"
     groq_model: str = "openai/gpt-oss-20b"
-    openai_model: str = "gpt-4o-mini"
     top_k: int = 4
     max_retries: int = 1
     admin_api_key: str = "change-this-to-your-secret-key"

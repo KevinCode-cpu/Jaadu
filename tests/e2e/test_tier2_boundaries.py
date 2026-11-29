@@ -579,7 +579,7 @@ class TestTier2Boundaries(unittest.TestCase):
         api_key_fields = {name for name in Settings.model_fields if "api_key" in name}
         self.assertEqual(
             api_key_fields,
-            {"openai_api_key", "groq_api_key", "tavily_api_key", "pinecone_api_key", "admin_api_key"},
+            {"groq_api_key", "tavily_api_key", "pinecone_api_key", "admin_api_key"},
         )
 
     def test_T2_F7_05_concurrent_wal_sqlite_reads_and_writes(self):

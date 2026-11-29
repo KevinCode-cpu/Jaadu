@@ -347,16 +347,13 @@ class TestTicketService(unittest.TestCase):
         self._tmpdir = tempfile.TemporaryDirectory()
         self.db_path = str(Path(self._tmpdir.name) / "test_tickets.db")
         self._db_patch = patch.object(audit.settings, "audit_db_path", self.db_path)
-        self._key_patch = patch.object(tickets.settings, "openai_api_key", "test-openai-key")
-        self._groq_patch = patch.object(tickets.settings, "groq_api_key", "")
+        self._groq_patch = patch.object(tickets.settings, "groq_api_key", "test-groq-key")
         self._db_patch.start()
-        self._key_patch.start()
         self._groq_patch.start()
         audit.init_db()
 
     def tearDown(self) -> None:
         self._groq_patch.stop()
-        self._key_patch.stop()
         self._db_patch.stop()
         self._tmpdir.cleanup()
 
@@ -570,9 +567,7 @@ class TestTicketService(unittest.TestCase):
         self.assertIn("Recommended actions: Restart VPN client", created["summary"])
 
     def test_draft_and_create_ticket_missing_api_key_raises(self) -> None:
-        with patch.object(tickets.settings, "openai_api_key", ""), patch.object(
-            tickets.settings, "groq_api_key", ""
-        ):
+        with patch.object(tickets.settings, "groq_api_key", ""):
             with self.assertRaises(RuntimeError):
                 tickets.draft_and_create_ticket("Need help")
 

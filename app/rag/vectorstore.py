@@ -1,7 +1,6 @@
 import logging
 import time
 from pinecone import Pinecone, ServerlessSpec
-from langchain_openai import OpenAIEmbeddings
 from langchain_pinecone import PineconeEmbeddings, PineconeVectorStore
 from app.core.config import get_settings
 
@@ -14,45 +13,21 @@ _vectorstore = None
 
 
 EMBEDDING_DIMENSIONS = {
-    "text-embedding-3-small": 1536,
-    "text-embedding-3-large": 3072,
-    "text-embedding-ada-002": 1536,
     "all-minilm-l6-v2": 384,
     "multilingual-e5-large": 1024,
     "llama-text-embed-v2": 1024,
 }
 
 
-_OPENAI_EMBED_MODELS = {
-    "text-embedding-3-small",
-    "text-embedding-3-large",
-    "text-embedding-ada-002",
-}
-
-
-def _resolve_embedding_config(model_name: str | None = None) -> tuple[str, str, int]:
-    """Resolve (provider, model_name, vector_dimension) based on configured keys."""
+def _resolve_embedding_config(model_name: str | None = None) -> tuple[str, int]:
+    """Resolve (model_name, vector_dimension) for Pinecone Inference embeddings."""
     name = (model_name or settings.embedding_model or "").strip()
     if not name:
         raise RuntimeError("Embedding model is not configured")
 
     normalized = name.lower()
-    is_openai_model = normalized in _OPENAI_EMBED_MODELS or "text-embedding-" in normalized
-    openai_key = (getattr(settings, "openai_api_key", "") or "").strip()
-    pinecone_key = (getattr(settings, "pinecone_api_key", "") or "").strip()
-
-    if is_openai_model and not openai_key and pinecone_key:
-        logger.info("OPENAI_API_KEY not set; using Pinecone inference model multilingual-e5-large")
-        return "pinecone", "multilingual-e5-large", 1024
-
     if normalized in EMBEDDING_DIMENSIONS:
         dim = EMBEDDING_DIMENSIONS[normalized]
-    elif "text-embedding-3-small" in normalized:
-        dim = 1536
-    elif "text-embedding-3-large" in normalized:
-        dim = 3072
-    elif "text-embedding-ada-002" in normalized:
-        dim = 1536
     elif "all-minilm" in normalized:
         dim = 384
     elif "multilingual-e5-large" in normalized or "llama-text-embed-v2" in normalized:
@@ -63,33 +38,24 @@ def _resolve_embedding_config(model_name: str | None = None) -> tuple[str, str, 
             "Add the matching dimension to EMBEDDING_DIMENSIONS."
         )
 
-    provider = "openai" if is_openai_model else "pinecone"
-    return provider, name, dim
+    return name, dim
 
 
 def get_embedding_dimension(model_name: str | None = None) -> int:
-    _, _, dim = _resolve_embedding_config(model_name)
+    _, dim = _resolve_embedding_config(model_name)
     return dim
 
 
 def get_embeddings():
     global _embeddings
     if _embeddings is None:
-        provider, model_name, _ = _resolve_embedding_config()
-        if provider == "openai":
-            if not settings.openai_api_key:
-                raise RuntimeError("OPENAI_API_KEY is missing")
-            _embeddings = OpenAIEmbeddings(
-                model=model_name,
-                api_key=settings.openai_api_key,
-            )
-        else:
-            if not settings.pinecone_api_key:
-                raise RuntimeError("PINECONE_API_KEY is missing")
-            _embeddings = PineconeEmbeddings(
-                model=model_name,
-                pinecone_api_key=settings.pinecone_api_key,
-            )
+        model_name, _ = _resolve_embedding_config()
+        if not settings.pinecone_api_key:
+            raise RuntimeError("PINECONE_API_KEY is missing")
+        _embeddings = PineconeEmbeddings(
+            model=model_name,
+            pinecone_api_key=settings.pinecone_api_key,
+        )
     return _embeddings
 
 
