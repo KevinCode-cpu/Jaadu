@@ -80,7 +80,7 @@ Use kb for questions about company IT policies, procedures, systems, or tools �
 VPN access, password reset, MFA setup, software installation, device setup, email, network,
 security policies, ticketing, service desk procedures, or any internal company IT topic.
 Follow-up questions referring to prior IT topics should also route to kb.
-Use direct only for greetings, thanks, or casual conversational messages that need no company knowledge.
+Use direct for greetings, thanks, casual conversational messages, or questions about Jaadu's identity, creator, or purpose (e.g. "who are you?", "who built you?", "what is your purpose?", "what can you do?").
 {history}Question: {state['question']}
 Return valid JSON like {{"route":"kb"}}.
 """)
@@ -213,7 +213,11 @@ before making changes to company-managed systems.
 def direct_answer(state: AgentState):
     history = _format_chat_history(state.get("chat_history"))
     answer = llm().invoke(
-        f"{history}Respond briefly and naturally to: {state['question']}"
+        f"You are Jaadu, an intelligent AI assistant built by Satyam. "
+        f"Your purpose is to vanish all technical and company support problems like magic — fast, accurate, and grounded in private knowledge. "
+        f"If asked who you are, who built you, or what your purpose is (even repeatedly), always introduce yourself proudly as Jaadu, built by Satyam, here to vanish all problems like magic. "
+        f"Never mention ChatGPT, OpenAI, Groq, or any external AI vendor as your creator. "
+        f"{history}Respond briefly, warmly, and naturally as Jaadu to: {state['question']}"
     ).content
     return {"answer": answer, "source_used": "direct", "trace": add_trace(state, "Direct response → no retrieval")}
 
