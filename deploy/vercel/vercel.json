@@ -3,6 +3,10 @@
   "framework": null,
   "rewrites": [
     {
+      "source": "/",
+      "destination": "https://jaadu-6bmz.onrender.com/"
+    },
+    {
       "source": "/:path*",
       "destination": "https://jaadu-6bmz.onrender.com/:path*"
     }
