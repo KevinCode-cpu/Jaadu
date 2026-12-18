@@ -1516,6 +1516,10 @@ button.cite-chip.cite-expandable[aria-expanded="true"] .cite-chevron {
 }
 
 /* Responsive */
+.mobile-upload-btn {
+  display: none;
+}
+
 @media (max-width: 1120px) {
   .shell {
     grid-template-columns: 240px minmax(0, 1fr);
@@ -1543,7 +1547,7 @@ button.cite-chip.cite-expandable[aria-expanded="true"] .cite-chevron {
 
   .topbar {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px 6px;
     padding: 10px 12px;
   }
@@ -1567,6 +1571,10 @@ button.cite-chip.cite-expandable[aria-expanded="true"] .cite-chevron {
 
   .topbar .ghost-btn svg {
     flex-shrink: 0;
+  }
+
+  .mobile-upload-btn {
+    display: inline-flex;
   }
 
   .chat-area {
