@@ -105,6 +105,24 @@ function completeAllSteps() {
 }
 
 // ─── Trace panel ──────────────────────────────────────────────────────────────
+const tracePanel = document.getElementById('tracePanel');
+const traceDialog = document.getElementById('traceDialog');
+const tracePanelContainer = tracePanel.parentElement;
+const compactTrace = window.matchMedia('(max-width: 1120px)');
+
+document.getElementById('openTrace').addEventListener('click', () => {
+  traceDialog.appendChild(tracePanel);
+  traceDialog.showModal();
+});
+
+document.getElementById('closeTrace').addEventListener('click', () => traceDialog.close());
+
+traceDialog.addEventListener('close', () => tracePanelContainer.appendChild(tracePanel));
+
+compactTrace.addEventListener('change', ({ matches }) => {
+  if (!matches && traceDialog.open) traceDialog.close();
+});
+
 function renderTrace(items = []) {
   trace.innerHTML = items.length
     ? items.map((x, idx) => `
