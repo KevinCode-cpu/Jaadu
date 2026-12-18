@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/css/style.css?v=7" />
+  <link rel="stylesheet" href="/static/css/style.css?v=8" />
 </head>
 <body>
   <div class="ambient-bg" aria-hidden="true">
@@ -48,7 +48,7 @@
       </div>
 
       <div class="sidebar-footer">
-        <button id="openUpload" class="secondary-btn" type="button">
+        <button id="openUpload" class="secondary-btn" type="button" data-open-upload aria-haspopup="dialog" aria-controls="uploadModal">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
           </svg>
@@ -80,6 +80,9 @@
               <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
             </svg>
             <span>New Chat</span>
+          </button>
+          <button class="ghost-btn mobile-upload-btn" type="button" data-open-upload aria-haspopup="dialog" aria-controls="uploadModal">
+            Add Company Document
           </button>
           <span class="pill">LangGraph · Pinecone</span>
         </div>
@@ -187,6 +190,6 @@
     </div>
   </div>
 
-  <script src="/static/js/app.js?v=7"></script>
+  <script src="/static/js/app.js?v=8"></script>
 </body>
 </html>
