@@ -598,11 +598,15 @@ const dropZone     = document.getElementById('dropZone');
 const uploadStatus = document.getElementById('uploadStatus');
 
 const closeModal = () => modal.classList.add('hidden');
-document.getElementById('openUpload').onclick = () => {
+function openUploadModal() {
   uploadStatus.textContent = '';
   uploadStatus.className = 'upload-status';
   modal.classList.remove('hidden');
-};
+}
+
+document.querySelectorAll('[data-open-upload]').forEach(button => {
+  button.addEventListener('click', openUploadModal);
+});
 document.getElementById('closeUpload').onclick = closeModal;
 modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
 document.addEventListener('keydown', e => {
