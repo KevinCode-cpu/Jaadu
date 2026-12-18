@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
   <title>{{ app_name }}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/css/style.css?v=6" />
+  <link rel="stylesheet" href="/static/css/style.css?v=7" />
 </head>
 <body>
   <div class="ambient-bg" aria-hidden="true">
@@ -66,6 +66,9 @@
         </div>
         <div class="topbar-right">
           <span id="sessionBadge" class="session-pill" title="Multi-turn conversation memory active">Turn 0 · Memory On</span>
+          <button id="openTrace" class="ghost-btn trace-toggle" type="button" aria-haspopup="dialog" aria-controls="traceDialog">
+            <span>Agent Trace</span>
+          </button>
           <button id="openAnalytics" class="ghost-btn" type="button" title="View KB analytics & knowledge gaps">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
@@ -116,10 +119,11 @@
       </section>
     </main>
 
-    <aside class="trace-panel">
+    <aside id="tracePanel" class="trace-panel" aria-labelledby="traceTitle">
       <div class="trace-header">
-        <h2>Agent Trace</h2>
+        <h2 id="traceTitle">Agent Trace</h2>
         <span class="trace-tag">LIVE</span>
+        <button id="closeTrace" class="modal-close trace-close" type="button" aria-label="Close Agent Trace">&times;</button>
       </div>
       <p class="muted">Inspect every LangGraph routing, retrieval, and grading step.</p>
 
@@ -133,6 +137,8 @@
       </div>
     </aside>
   </div>
+
+  <dialog id="traceDialog" class="trace-dialog" aria-labelledby="traceTitle"></dialog>
 
   <div id="uploadModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="uploadTitle">
     <div class="modal-card">
@@ -181,6 +187,6 @@
     </div>
   </div>
 
-  <script src="/static/js/app.js?v=6"></script>
+  <script src="/static/js/app.js?v=7"></script>
 </body>
 </html>
