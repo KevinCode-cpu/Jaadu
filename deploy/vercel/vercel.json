@@ -1,14 +1,28 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
+  "buildCommand": "node build.mjs",
+  "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/",
-      "destination": "https://jaadu-6bmz.onrender.com/"
+      "source": "/api/:path*",
+      "destination": "https://jaadu-6bmz.onrender.com/api/:path*"
     },
     {
-      "source": "/:path*",
-      "destination": "https://jaadu-6bmz.onrender.com/:path*"
+      "source": "/docs/:path*",
+      "destination": "https://jaadu-6bmz.onrender.com/docs/:path*"
+    },
+    {
+      "source": "/redoc",
+      "destination": "https://jaadu-6bmz.onrender.com/redoc"
+    },
+    {
+      "source": "/openapi.json",
+      "destination": "https://jaadu-6bmz.onrender.com/openapi.json"
+    },
+    {
+      "source": "/favicon.ico",
+      "destination": "/favicon.png"
     }
   ]
 }
