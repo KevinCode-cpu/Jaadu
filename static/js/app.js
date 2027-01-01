@@ -12,6 +12,58 @@ const sourceUsed   = document.getElementById('sourceUsed');
 const clearChatBtn = document.getElementById('clearChat');
 const sessionBadge = document.getElementById('sessionBadge');
 
+// A static page can load while the API is asleep. Share one readiness check
+// across concurrent actions, and only retry the read-only health request.
+let readyUntil = 0;
+let pendingStartup = null;
+
+async function waitForApi() {
+  const deadline = Date.now() + 90000;
+  while (Date.now() < deadline) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), Math.min(12000, deadline - Date.now()));
+    try {
+      const response = await fetch('/api/health', {
+        cache: 'no-store',
+        headers: { Accept: 'application/json' },
+        signal: controller.signal
+      });
+      if (response.ok && (await response.json()).status === 'ok') {
+        readyUntil = Date.now() + 10 * 60 * 1000;
+        return;
+      }
+    } catch {
+      // A starting instance may return a loading page or time out.
+    } finally {
+      clearTimeout(timeout);
+    }
+    await new Promise(resolve => setTimeout(resolve, 2500));
+  }
+  throw new Error('Jaadu could not connect. Please try again.');
+}
+
+function ensureApiReady() {
+  if (Date.now() < readyUntil) return Promise.resolve();
+  if (!pendingStartup) {
+    pendingStartup = waitForApi().finally(() => { pendingStartup = null; });
+  }
+  return pendingStartup;
+}
+
+// Start on page load. A later action can retry if this background attempt fails.
+ensureApiReady().catch(() => {});
+
+async function apiFetch(url, options, onReady) {
+  await ensureApiReady();
+  if (options?.signal?.aborted) throw options.signal.reason;
+  onReady?.();
+  const response = await fetch(url, options);
+  if (response.status >= 500 || response.headers.get('content-type')?.includes('text/html')) {
+    readyUntil = 0;
+  }
+  return response;
+}
+
 function updateSessionBadge() {
   if (sessionBadge) {
     sessionBadge.textContent = `Turn ${turnCount} · Memory On`;
@@ -105,6 +157,24 @@ function completeAllSteps() {
 }
 
 // ─── Trace panel ──────────────────────────────────────────────────────────────
+const tracePanel = document.getElementById('tracePanel');
+const traceDialog = document.getElementById('traceDialog');
+const tracePanelContainer = tracePanel.parentElement;
+const compactTrace = window.matchMedia('(max-width: 1120px)');
+
+document.getElementById('openTrace').addEventListener('click', () => {
+  traceDialog.appendChild(tracePanel);
+  traceDialog.showModal();
+});
+
+document.getElementById('closeTrace').addEventListener('click', () => traceDialog.close());
+
+traceDialog.addEventListener('close', () => tracePanelContainer.appendChild(tracePanel));
+
+compactTrace.addEventListener('change', ({ matches }) => {
+  if (!matches && traceDialog.open) traceDialog.close();
+});
+
 function renderTrace(items = []) {
   trace.innerHTML = items.length
     ? items.map((x, idx) => `
@@ -243,7 +313,7 @@ function addMessage(role, text, source = '', citations = [], auditId = null, use
         const val = btn.dataset.feedback;
         feedbackButtons.forEach(b => { b.disabled = true; });
         try {
-          const r = await fetch(`/api/audit/${auditId}/feedback`, {
+          const r = await apiFetch(`/api/audit/${auditId}/feedback`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ feedback: val })
@@ -281,7 +351,7 @@ function addMessage(role, text, source = '', citations = [], auditId = null, use
       escalateBtn.textContent = 'Drafting Ticket...';
 
       try {
-        const r = await fetch('/api/tickets', {
+        const r = await apiFetch('/api/tickets', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -376,7 +446,8 @@ let activeController = null;
 
 async function askAgent(q) {
   if (activeController) activeController.abort();
-  activeController = new AbortController();
+  const controller = new AbortController();
+  activeController = controller;
 
   addMessage('user', q);
   question.value = '';
@@ -388,22 +459,39 @@ async function askAgent(q) {
   resetPipelineSteps();
 
   const thinkingEl = addThinkingMessage();
+  const startupMessage = document.createElement('div');
+  startupMessage.setAttribute('role', 'status');
+  thinkingEl.querySelector('.bubble').appendChild(startupMessage);
+  const startupTimer = setTimeout(() => {
+    startupMessage.textContent = 'Jaadu is starting up. Your question will send automatically.';
+    chat.scrollTop = chat.scrollHeight;
+  }, 1500);
+  controller.signal.addEventListener('abort', () => {
+    clearTimeout(startupTimer);
+    thinkingEl.remove();
+  }, { once: true });
   const btn = form.querySelector('button[type="submit"]');
   btn.disabled = true;
 
   let traceCount = 0;
 
   try {
-    const res = await fetch('/api/chat/stream', {
+    const res = await apiFetch('/api/chat/stream', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ question: q, session_id: sessionId }),
-      signal: activeController.signal
+      signal: controller.signal
+    }, () => {
+      clearTimeout(startupTimer);
+      startupMessage.remove();
     });
 
     if (!res.ok) {
       const err = await res.json().catch(() => ({ detail: 'Stream request failed' }));
       throw new Error(err.detail || 'Stream request failed');
+    }
+    if (!res.headers.get('content-type')?.includes('text/event-stream')) {
+      throw new Error('Jaadu is still starting. Please try again.');
     }
 
     // Parse SSE from fetch ReadableStream
@@ -414,7 +502,7 @@ async function askAgent(q) {
 
     while (true) {
       const { value, done } = await reader.read();
-      if (done) break;
+      if (done) throw new Error('The connection closed before Jaadu finished. Please try again.');
       buffer += decoder.decode(value, { stream: true });
 
       // Process complete SSE lines
@@ -471,12 +559,14 @@ async function askAgent(q) {
 
             addMessage('assistant', answer || '', source_used || '', citations || [], audit_id || null, q);
             sourceUsed.textContent = getSourceMeta(source_used).label;
+            return;
 
           } else if (eventType === 'error') {
             thinkingEl.remove();
             addMessage('assistant', `Error: ${payload.detail || payload.message || 'Unknown error'}`);
             renderTrace(['Request failed']);
             sourceUsed.textContent = 'Error';
+            return;
           }
 
           eventType = 'message'; // reset after consuming data line
@@ -487,15 +577,18 @@ async function askAgent(q) {
 
   } catch (e) {
     if (thinkingEl.parentNode) thinkingEl.remove();
-    if (e.name !== 'AbortError') {
+    if (!controller.signal.aborted) {
       addMessage('assistant', `Error: ${e.message}`);
       renderTrace(['Request failed']);
       sourceUsed.textContent = 'Error';
     }
   } finally {
-    activeController = null;
-    btn.disabled = false;
-    question.focus();
+    clearTimeout(startupTimer);
+    if (activeController === controller) {
+      activeController = null;
+      btn.disabled = false;
+      question.focus();
+    }
   }
 }
 
@@ -525,7 +618,7 @@ document.querySelectorAll('.example').forEach(b =>
 
 // ─── New Chat / Clear ─────────────────────────────────────────────────────────
 if (clearChatBtn) {
-  clearChatBtn.addEventListener('click', async () => {
+  clearChatBtn.addEventListener('click', () => {
     if (activeController) {
       activeController.abort();
       activeController = null;
@@ -533,14 +626,12 @@ if (clearChatBtn) {
     const submitBtn = form.querySelector('button[type="submit"]');
     if (submitBtn) submitBtn.disabled = false;
 
-    // Reset session on backend
-    try {
-      await fetch('/api/session/reset', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ session_id: sessionId })
-      });
-    } catch (_) { /* ignore */ }
+    // Clear the previous session in the background so New Chat works during startup.
+    apiFetch('/api/session/reset', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ session_id: sessionId })
+    }).catch(() => {});
 
     // Generate a fresh session ID & reset turn counter
     sessionId = crypto.randomUUID();
@@ -580,11 +671,15 @@ const dropZone     = document.getElementById('dropZone');
 const uploadStatus = document.getElementById('uploadStatus');
 
 const closeModal = () => modal.classList.add('hidden');
-document.getElementById('openUpload').onclick = () => {
+function openUploadModal() {
   uploadStatus.textContent = '';
   uploadStatus.className = 'upload-status';
   modal.classList.remove('hidden');
-};
+}
+
+document.querySelectorAll('[data-open-upload]').forEach(button => {
+  button.addEventListener('click', openUploadModal);
+});
 document.getElementById('closeUpload').onclick = closeModal;
 modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
 document.addEventListener('keydown', e => {
@@ -613,7 +708,8 @@ dropZone.addEventListener('drop', e => {
   if (files.length) { fileInput.files = files; updateFileLabel(files[0]); }
 });
 
-document.getElementById('uploadBtn').onclick = async () => {
+const uploadButton = document.getElementById('uploadBtn');
+uploadButton.onclick = async () => {
   const file = fileInput.files[0];
   const key  = document.getElementById('adminKey').value;
   if (!file) {
@@ -621,17 +717,20 @@ document.getElementById('uploadBtn').onclick = async () => {
     uploadStatus.className = 'upload-status err';
     return;
   }
-  uploadStatus.textContent = 'Chunking, embedding & indexing document...';
+  uploadButton.disabled = true;
+  uploadStatus.textContent = 'Connecting to Jaadu...';
   uploadStatus.className = 'upload-status';
 
   const fd = new FormData();
   fd.append('file', file);
 
   try {
-    const r = await fetch('/api/ingest', {
+    const r = await apiFetch('/api/ingest', {
       method: 'POST',
       headers: { 'X-Admin-Key': key },
       body: fd
+    }, () => {
+      uploadStatus.textContent = 'Chunking, embedding & indexing document...';
     });
     const d = await r.json();
     if (!r.ok) throw new Error(d.detail || 'Upload failed');
@@ -640,6 +739,8 @@ document.getElementById('uploadBtn').onclick = async () => {
   } catch (e) {
     uploadStatus.textContent = `Error: ${e.message}`;
     uploadStatus.className = 'upload-status err';
+  } finally {
+    uploadButton.disabled = false;
   }
 };
 
@@ -808,7 +909,7 @@ async function loadAnalytics() {
   if (!analyticsBody) return;
   analyticsBody.innerHTML = '<div class="empty">Loading analytics...</div>';
   try {
-    const res = await fetch('/api/audit?limit=25');
+    const res = await apiFetch('/api/audit?limit=25');
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.detail || 'Failed to load analytics');
     renderAnalyticsDashboard(data);

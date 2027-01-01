@@ -1,13 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <link rel="icon" type="image/png" href="/favicon.png" />
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
   <title>{{ app_name }}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/css/style.css?v=6" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="/static/css/style.css?v=9" />
 </head>
 <body>
   <div class="ambient-bg" aria-hidden="true">
@@ -19,11 +20,9 @@
     <aside class="sidebar">
       <div class="sidebar-top">
         <div class="brand-header">
-          <div class="brand-logo" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/>
-            </svg>
-          </div>
+          <div class="brand-logo">
+             <img src="/favicon.png" alt="Jaadu logo" />
+            </div>
           <div>
             <div class="brand-badge">AGENTIC RAG</div>
             <h1>Jaadu</h1>
@@ -48,7 +47,7 @@
       </div>
 
       <div class="sidebar-footer">
-        <button id="openUpload" class="secondary-btn" type="button">
+        <button id="openUpload" class="secondary-btn" type="button" data-open-upload aria-haspopup="dialog" aria-controls="uploadModal">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
           </svg>
@@ -66,6 +65,9 @@
         </div>
         <div class="topbar-right">
           <span id="sessionBadge" class="session-pill" title="Multi-turn conversation memory active">Turn 0 · Memory On</span>
+          <button id="openTrace" class="ghost-btn trace-toggle" type="button" aria-haspopup="dialog" aria-controls="traceDialog">
+            <span>Agent Trace</span>
+          </button>
           <button id="openAnalytics" class="ghost-btn" type="button" title="View KB analytics & knowledge gaps">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
@@ -77,6 +79,9 @@
               <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
             </svg>
             <span>New Chat</span>
+          </button>
+          <button class="ghost-btn mobile-upload-btn" type="button" data-open-upload aria-haspopup="dialog" aria-controls="uploadModal">
+            Add Company Document
           </button>
           <span class="pill">LangGraph · Pinecone</span>
         </div>
@@ -116,10 +121,11 @@
       </section>
     </main>
 
-    <aside class="trace-panel">
+    <aside id="tracePanel" class="trace-panel" aria-labelledby="traceTitle">
       <div class="trace-header">
-        <h2>Agent Trace</h2>
+        <h2 id="traceTitle">Agent Trace</h2>
         <span class="trace-tag">LIVE</span>
+        <button id="closeTrace" class="modal-close trace-close" type="button" aria-label="Close Agent Trace">&times;</button>
       </div>
       <p class="muted">Inspect every LangGraph routing, retrieval, and grading step.</p>
 
@@ -133,6 +139,8 @@
       </div>
     </aside>
   </div>
+
+  <dialog id="traceDialog" class="trace-dialog" aria-labelledby="traceTitle"></dialog>
 
   <div id="uploadModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="uploadTitle">
     <div class="modal-card">
@@ -181,6 +189,6 @@
     </div>
   </div>
 
-  <script src="/static/js/app.js?v=6"></script>
+  <script src="/static/js/app.js?v=9"></script>
 </body>
 </html>
