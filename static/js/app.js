@@ -70,7 +70,7 @@ function updateSessionBadge() {
   }
 }
 
-const SPARKLE_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/></svg>`;
+const JAADU_AVATAR = '<img class="avatar" src="/favicon.png" alt="" width="36" height="36" />';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 function escapeHtml(s = '') {
@@ -157,24 +157,6 @@ function completeAllSteps() {
 }
 
 // ─── Trace panel ──────────────────────────────────────────────────────────────
-const tracePanel = document.getElementById('tracePanel');
-const traceDialog = document.getElementById('traceDialog');
-const tracePanelContainer = tracePanel.parentElement;
-const compactTrace = window.matchMedia('(max-width: 1120px)');
-
-document.getElementById('openTrace').addEventListener('click', () => {
-  traceDialog.appendChild(tracePanel);
-  traceDialog.showModal();
-});
-
-document.getElementById('closeTrace').addEventListener('click', () => traceDialog.close());
-
-traceDialog.addEventListener('close', () => tracePanelContainer.appendChild(tracePanel));
-
-compactTrace.addEventListener('change', ({ matches }) => {
-  if (!matches && traceDialog.open) traceDialog.close();
-});
-
 function renderTrace(items = []) {
   trace.innerHTML = items.length
     ? items.map((x, idx) => `
@@ -285,7 +267,7 @@ function addMessage(role, text, source = '', citations = [], auditId = null, use
   }
 
   wrap.innerHTML = `
-    <div class="avatar" aria-hidden="true">${SPARKLE_ICON}</div>
+    ${role === 'assistant' ? JAADU_AVATAR : ''}
     <div class="bubble">
       <div class="bubble-content">${role === 'user' ? `<p>${escapeHtml(text)}</p>` : formatText(text)}</div>
       ${citeHtml}
@@ -430,7 +412,7 @@ function addThinkingMessage() {
   const wrap = document.createElement('div');
   wrap.className = 'message assistant thinking-message';
   wrap.innerHTML = `
-    <div class="avatar" aria-hidden="true">${SPARKLE_ICON}</div>
+    ${JAADU_AVATAR}
     <div class="bubble">
       <div class="thinking-dots" aria-label="Jaadu is thinking">
         <span></span><span></span><span></span>
@@ -641,7 +623,7 @@ if (clearChatBtn) {
 
     chat.innerHTML = `
       <div class="message assistant welcome-message">
-        <div class="avatar" aria-hidden="true">${SPARKLE_ICON}</div>
+        ${JAADU_AVATAR}
         <div class="bubble">
           <div class="welcome-title">How can I help you today?</div>
           <p>Ask me anything about IT support &mdash; VPN, passwords, MFA, software, or device troubleshooting. I check your company's private knowledge base first, and fall back to the web only when needed.</p>
@@ -678,7 +660,10 @@ function openUploadModal() {
 }
 
 document.querySelectorAll('[data-open-upload]').forEach(button => {
-  button.addEventListener('click', openUploadModal);
+  button.addEventListener('click', () => {
+    button.closest('dialog')?.close();
+    openUploadModal();
+  });
 });
 document.getElementById('closeUpload').onclick = closeModal;
 modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });

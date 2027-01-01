@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-  <link rel="stylesheet" href="/static/css/style.css?v=9" />
+  <link rel="stylesheet" href="/static/css/style.css?v=10" />
 </head>
 <body>
   <div class="ambient-bg" aria-hidden="true">
@@ -17,48 +17,58 @@
   </div>
 
   <div class="shell">
-    <aside class="sidebar">
-      <div class="sidebar-top">
-        <div class="brand-header">
-          <div class="brand-logo">
-             <img src="/favicon.png" alt="Jaadu logo" />
+    <div id="pipelineSlot" class="panel-slot">
+      <aside id="pipelinePanel" class="sidebar" aria-label="Decision Pipeline">
+        <div class="sidebar-top">
+          <div class="brand-header">
+            <div class="brand-logo">
+              <img src="/favicon.png" alt="Jaadu logo" />
             </div>
-          <div>
-            <div class="brand-badge">AGENTIC RAG</div>
-            <h1>Jaadu</h1>
+            <div>
+              <div class="brand-badge">AGENTIC RAG</div>
+              <h1>Jaadu</h1>
+            </div>
+            <button class="modal-close panel-close" type="button" aria-label="Close Decision Pipeline">&times;</button>
+          </div>
+          <p class="muted brand-desc">Private company knowledge first. External web search only when internal evidence is weak.</p>
+
+          <div class="workflow-card">
+            <div class="card-label">
+              <span class="pulse-ring"></span>
+              <span>Decision Pipeline</span>
+            </div>
+            <div class="flow-steps">
+              <div class="flow-step" data-step="01"><span class="step-num">01</span><span>Route question</span></div>
+              <div class="flow-step" data-step="02"><span class="step-num">02</span><span>Retrieve private KB</span></div>
+              <div class="flow-step" data-step="03"><span class="step-num">03</span><span>Grade evidence</span></div>
+              <div class="flow-step" data-step="04"><span class="step-num">04</span><span>Web fallback if weak</span></div>
+              <div class="flow-step" data-step="05"><span class="step-num">05</span><span>Rewrite &amp; retry</span></div>
+              <div class="flow-step" data-step="06"><span class="step-num">06</span><span>Grounded answer</span></div>
+            </div>
           </div>
         </div>
-        <p class="muted brand-desc">Private company knowledge first. External web search only when internal evidence is weak.</p>
 
-        <div class="workflow-card">
-          <div class="card-label">
-            <span class="pulse-ring"></span>
-            <span>Decision Pipeline</span>
-          </div>
-          <div class="flow-steps">
-            <div class="flow-step" data-step="01"><span class="step-num">01</span><span>Route question</span></div>
-            <div class="flow-step" data-step="02"><span class="step-num">02</span><span>Retrieve private KB</span></div>
-            <div class="flow-step" data-step="03"><span class="step-num">03</span><span>Grade evidence</span></div>
-            <div class="flow-step" data-step="04"><span class="step-num">04</span><span>Web fallback if weak</span></div>
-            <div class="flow-step" data-step="05"><span class="step-num">05</span><span>Rewrite &amp; retry</span></div>
-            <div class="flow-step" data-step="06"><span class="step-num">06</span><span>Grounded answer</span></div>
-          </div>
+        <div class="sidebar-footer">
+          <button id="openUpload" class="secondary-btn" type="button" data-open-upload aria-haspopup="dialog" aria-controls="uploadModal">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            <span>Add Company Document</span>
+          </button>
         </div>
-      </div>
-
-      <div class="sidebar-footer">
-        <button id="openUpload" class="secondary-btn" type="button" data-open-upload aria-haspopup="dialog" aria-controls="uploadModal">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
-          </svg>
-          <span>Add Company Document</span>
-        </button>
-      </div>
-    </aside>
+      </aside>
+      <div class="panel-grip" role="separator" tabindex="0" aria-orientation="vertical"
+           aria-label="Resize Decision Pipeline" aria-controls="pipelinePanel" title="Drag or use arrow keys to resize"></div>
+    </div>
 
     <main class="main">
       <header class="topbar">
         <div class="topbar-left">
+          <button class="ghost-btn pipeline-toggle" type="button" aria-label="Open Decision Pipeline" aria-haspopup="dialog" aria-controls="pipelineDialog">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+          </button>
           <span class="status-dot"></span>
           <span class="topbar-title">Jaadu</span>
           <span class="topbar-sub">IT Knowledge Assistant</span>
@@ -89,11 +99,7 @@
 
       <section id="chat" class="chat-area">
         <div class="message assistant welcome-message">
-          <div class="avatar" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/>
-            </svg>
-          </div>
+          <img class="avatar" src="/favicon.png" alt="" width="36" height="36" />
           <div class="bubble">
             <div class="welcome-title">How can I help you today?</div>
             <p>Ask me anything about IT support &mdash; VPN, passwords, MFA, software, or device troubleshooting. I check your company's private knowledge base first, and fall back to the web only when needed.</p>
@@ -121,26 +127,31 @@
       </section>
     </main>
 
-    <aside id="tracePanel" class="trace-panel" aria-labelledby="traceTitle">
-      <div class="trace-header">
-        <h2 id="traceTitle">Agent Trace</h2>
-        <span class="trace-tag">LIVE</span>
-        <button id="closeTrace" class="modal-close trace-close" type="button" aria-label="Close Agent Trace">&times;</button>
-      </div>
-      <p class="muted">Inspect every LangGraph routing, retrieval, and grading step.</p>
+    <div id="traceSlot" class="panel-slot">
+      <aside id="tracePanel" class="trace-panel" aria-labelledby="traceTitle">
+        <div class="trace-header">
+          <h2 id="traceTitle">Agent Trace</h2>
+          <span class="trace-tag">LIVE</span>
+          <button id="closeTrace" class="modal-close panel-close" type="button" aria-label="Close Agent Trace">&times;</button>
+        </div>
+        <p class="muted">Inspect every LangGraph routing, retrieval, and grading step.</p>
 
-      <div id="trace" class="trace-list">
-        <div class="empty">Waiting for a question...</div>
-      </div>
+        <div id="trace" class="trace-list">
+          <div class="empty">Waiting for a question...</div>
+        </div>
 
-      <div class="source-box">
-        <span class="meta-label">Final Source</span>
-        <strong id="sourceUsed" class="source-value">—</strong>
-      </div>
-    </aside>
+        <div class="source-box">
+          <span class="meta-label">Final Source</span>
+          <strong id="sourceUsed" class="source-value">—</strong>
+        </div>
+      </aside>
+      <div class="panel-grip" role="separator" tabindex="0" aria-orientation="vertical"
+           aria-label="Resize Agent Trace" aria-controls="tracePanel" title="Drag or use arrow keys to resize"></div>
+    </div>
   </div>
 
-  <dialog id="traceDialog" class="trace-dialog" aria-labelledby="traceTitle"></dialog>
+  <dialog id="pipelineDialog" class="panel-dialog" aria-label="Decision Pipeline"></dialog>
+  <dialog id="traceDialog" class="panel-dialog" aria-labelledby="traceTitle"></dialog>
 
   <div id="uploadModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="uploadTitle">
     <div class="modal-card">
@@ -189,6 +200,7 @@
     </div>
   </div>
 
-  <script src="/static/js/app.js?v=9"></script>
+  <script src="/static/js/panels.js?v=1"></script>
+  <script src="/static/js/app.js?v=10"></script>
 </body>
 </html>
