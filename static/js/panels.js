@@ -6,6 +6,7 @@
     { id: 'trace', side: 'right', min: 240, initial: 320, max: 540 }
   ];
   const minChat = 480;
+  let priority = panels[0];
 
   function preferenceKey(panel) {
     return 'jaadu.width.' + panel.id + (compact.matches ? '.drawer' : '.desktop');
@@ -23,7 +24,6 @@
 
   function layout() {
     const available = shell.clientWidth;
-    const [left, right] = panels;
     if (compact.matches) {
       for (const panel of panels) {
         panel.upper = Math.min(480, available - 16);
@@ -34,12 +34,13 @@
     } else {
       // Refit both sides when resizing the window without losing the saved widths.
       const budget = available - minChat;
-      left.lower = left.min;
-      right.lower = right.min;
-      left.width = Math.max(left.min, Math.min(left.preferred ?? left.initial, left.max, budget - right.min));
-      right.width = Math.max(right.min, Math.min(right.preferred ?? right.initial, right.max, budget - left.width));
-      left.upper = Math.min(left.max, budget - right.width);
-      right.upper = Math.min(right.max, budget - left.width);
+      const other = panels.find(panel => panel !== priority);
+      for (const panel of panels) {
+        panel.lower = panel.min;
+        panel.upper = Math.min(panel.max, budget - (panel === priority ? other.min : priority.min));
+        panel.width = Math.max(panel.min, Math.min(panel.preferred ?? panel.initial, panel.upper));
+      }
+      other.width = Math.min(other.width, budget - priority.width);
     }
     for (const panel of panels) {
       panel.slot.style.width = panel.width + 'px';
@@ -51,6 +52,7 @@
   }
 
   function resize(panel, width) {
+    if (!compact.matches) priority = panel;
     panel.preferred = Math.max(panel.lower, Math.min(panel.upper, Math.round(width)));
     layout();
   }
@@ -58,6 +60,7 @@
   function saveWidth(panel) {
     try {
       localStorage.setItem(preferenceKey(panel), panel.width);
+      if (!compact.matches) localStorage.setItem('jaadu.lastPanel', panel.id);
     } catch {
       // The chosen width still applies to this page.
     }
@@ -120,6 +123,12 @@
   }
 
   function switchLayout() {
+    try {
+      const lastPanel = localStorage.getItem('jaadu.lastPanel');
+      priority = panels.find(panel => panel.id === lastPanel) ?? panels[0];
+    } catch {
+      // Retain the current priority when storage is unavailable.
+    }
     for (const panel of panels) {
       panel.dialog.close();
       if (compact.matches) panel.dialog.append(panel.slot);

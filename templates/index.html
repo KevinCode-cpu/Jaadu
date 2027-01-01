@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-  <link rel="stylesheet" href="/static/css/style.css?v=10" />
+  <link rel="stylesheet" href="/static/css/style.css?v=11" />
 </head>
 <body>
   <div class="ambient-bg" aria-hidden="true">
@@ -78,6 +78,9 @@
           <button id="openTrace" class="ghost-btn trace-toggle" type="button" aria-haspopup="dialog" aria-controls="traceDialog">
             <span>Agent Trace</span>
           </button>
+          <button class="ghost-btn mobile-upload-btn" type="button" data-open-upload aria-haspopup="dialog" aria-controls="uploadModal">
+            Add Company Document
+          </button>
           <button id="openAnalytics" class="ghost-btn" type="button" title="View KB analytics & knowledge gaps">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
@@ -89,9 +92,6 @@
               <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
             </svg>
             <span>New Chat</span>
-          </button>
-          <button class="ghost-btn mobile-upload-btn" type="button" data-open-upload aria-haspopup="dialog" aria-controls="uploadModal">
-            Add Company Document
           </button>
           <span class="pill">LangGraph · Pinecone</span>
         </div>
@@ -115,7 +115,7 @@
           <button class="example" type="button">What is the latest Microsoft Teams outage guidance?</button>
         </div>
         <form id="chatForm" class="composer">
-          <textarea id="question" rows="1" placeholder="Ask Jaadu an IT support question..." required></textarea>
+          <textarea id="question" rows="1" aria-label="IT support question" placeholder="Ask Jaadu..." required></textarea>
           <button type="submit" class="send-btn" title="Send message (Enter)">
             <span>Ask Jaadu</span>
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -200,7 +200,7 @@
     </div>
   </div>
 
-  <script src="/static/js/panels.js?v=1"></script>
+  <script src="/static/js/panels.js?v=2"></script>
   <script src="/static/js/app.js?v=10"></script>
 </body>
 </html>

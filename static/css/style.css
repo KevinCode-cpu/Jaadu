@@ -1158,12 +1158,6 @@ button.cite-chip.cite-expandable[aria-expanded="true"] .cite-chevron {
 .panel-dialog .sidebar { padding-right: 28px; }
 .panel-dialog .trace-panel { padding-left: 28px; }
 
-.trace-list {
-  min-height: 64px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
 .trace-header, .source-box, .trace-panel > .muted {
   flex-shrink: 0;
 }
@@ -1194,6 +1188,9 @@ button.cite-chip.cite-expandable[aria-expanded="true"] .cite-chevron {
 }
 
 .trace-list {
+  min-height: 64px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -1609,30 +1606,14 @@ button.cite-chip.cite-expandable[aria-expanded="true"] .cite-chevron {
   .shell { display: block; }
   .shell > .panel-slot, .status-dot, .topbar-sub, .pill { display: none; }
   .pipeline-toggle, .trace-toggle, .mobile-upload-btn { display: inline-flex; }
-  .topbar .pipeline-toggle { justify-content: center; width: 42px; height: 42px; padding: 0; }
-}
-
-@media (max-width: 900px) {
-  .topbar {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px 6px;
-    padding: 10px 12px;
-  }
-
-  .topbar-right {
-    display: contents;
-  }
-
-  .session-pill {
-    grid-column: 2 / -1;
-    justify-self: end;
-  }
+  .topbar { padding: 8px 12px; gap: 6px; }
+  .topbar-right { gap: 6px; }
+  .topbar .pipeline-toggle { width: 44px; }
 
   .topbar .ghost-btn {
     justify-content: center;
     min-height: 44px;
-    padding: 4px;
+    padding: 4px 9px;
     font-size: 12px;
     text-align: center;
   }
@@ -1640,6 +1621,45 @@ button.cite-chip.cite-expandable[aria-expanded="true"] .cite-chevron {
   .topbar .ghost-btn svg {
     flex-shrink: 0;
   }
+}
+
+@media (max-width: 860px) {
+  #clearChat, #openAnalytics {
+    width: 44px;
+    height: 44px;
+  }
+
+  #clearChat svg, #openAnalytics svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  #clearChat span, #openAnalytics span {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+}
+
+@media (max-width: 690px) {
+  .topbar {
+    display: grid;
+    grid-template-columns: minmax(90px, 1fr) minmax(0, 1.65fr) 44px 44px;
+  }
+
+  .topbar-left, .session-pill {
+    grid-row: 1;
+    grid-column: 1 / -1;
+  }
+
+  .session-pill { justify-self: end; }
+  .topbar-right { display: contents; }
+  .topbar .ghost-btn { padding-inline: 4px; }
+}
+
+@media (max-width: 900px) {
 
   .chat-area {
     padding: 16px 12px;
@@ -1669,6 +1689,7 @@ button.cite-chip.cite-expandable[aria-expanded="true"] .cite-chevron {
   .example {
     flex-shrink: 0;
     min-height: 36px;
+    white-space: nowrap;
   }
 
   .composer textarea {
@@ -1694,7 +1715,6 @@ button.cite-chip.cite-expandable[aria-expanded="true"] .cite-chevron {
     padding: 16px;
   }
 }
-
 
 @media (max-height: 560px) {
   .composer-hint, .examples { display: none; }
